@@ -25,6 +25,26 @@ try {
   );
   console.log(`Seeded library owner: ${ownerEmail}`);
 
+  const demoEmail = (process.env.DEMO_EMAIL || 'demo@library.local').toLowerCase().trim();
+  const demoPassword = process.env.DEMO_PASSWORD || 'DemoLib#2026!';
+  const demoHash = await argon2.hash(demoPassword, { type: argon2.argon2id });
+  const demoRes = await pool.query<{ id: string }>(
+    `INSERT INTO users (email, display_name, password_hash, role, is_enabled)
+     VALUES ($1, 'Demo Librarian', $2, 'librarian', true)
+     ON CONFLICT (email) DO NOTHING
+     RETURNING id`,
+    [demoEmail, demoHash],
+  );
+  if (demoRes.rows[0]?.id) {
+    await pool.query(
+      `INSERT INTO member_profiles (user_id, roll_no, department, phone, membership_status)
+       VALUES ($1, 'LIB-DEMO', 'Library Science', '+91 9000000001', 'active')
+       ON CONFLICT (user_id) DO NOTHING`,
+      [demoRes.rows[0].id],
+    );
+  }
+  console.log(`Seeded library demo librarian: ${demoEmail}`);
+
   for (const [code, title, authors, edition, dept, qty] of sampleBooks) {
     await pool.query(
       `INSERT INTO books (book_code, title, authors, edition, department, total_qty, available_qty)
