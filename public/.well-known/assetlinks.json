@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.raveenpoonia.library",
+      "sha256_cert_fingerprints": [
+        "73:8F:28:36:B2:9B:FE:2D:65:13:B2:90:A8:35:96:99:6F:2C:0D:78:00:18:49:31:1B:6D:06:00:66:F9:5D:7A"
+      ]
+    }
+  }
+]

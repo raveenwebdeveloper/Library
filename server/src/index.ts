@@ -32,6 +32,10 @@ app.use((req, res, next) => {
 app.use('/api', router);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }));
 if (config.NODE_ENV === 'production' && existsSync(path.join(clientDist, 'index.html'))) {
+  const wellKnownDir = path.join(clientDist, '.well-known');
+  if (existsSync(wellKnownDir)) {
+    app.use('/.well-known', express.static(wellKnownDir));
+  }
   app.use(express.static(clientDist));
   app.get('*', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
 }
